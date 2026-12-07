@@ -1,0 +1,24 @@
+# bgpd 設定例
+local_as: 65001
+router_id: 192.0.2.1
+listen:
+  address: 0.0.0.0
+  port: 179          # 179番はroot権限が必要。手元の試験なら 1179 などに
+hold_time: 90
+connect_retry_time: 30
+default_local_pref: 100
+control_socket: /tmp/bgpd.sock
+log_level: info
+
+# 自分から広告する経路
+networks:
+  - 10.1.0.0/24
+  - 10.1.1.0/24
+
+neighbors:
+  - address: 192.0.2.2
+    remote_as: 65002
+    description: upstream-a
+  - address: 192.0.2.3
+    remote_as: 65001     # 同じASならiBGP
+    passive: true        # 相手からの接続を待つだけ

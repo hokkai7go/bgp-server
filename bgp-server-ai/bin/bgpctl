@@ -1,0 +1,17 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# usage: bin/bgpctl [-s /tmp/bgpd.sock] show neighbors | show rib [detail] | announce <prefix> | withdraw <prefix>
+require 'socket'
+
+path = '/tmp/bgpd.sock'
+if ARGV[0] == '-s'
+  ARGV.shift
+  path = ARGV.shift
+end
+command = ARGV.empty? ? 'show neighbors' : ARGV.join(' ')
+
+UNIXSocket.open(path) do |s|
+  s.write("#{command}\n")
+  puts s.read
+end
