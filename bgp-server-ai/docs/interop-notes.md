@@ -101,9 +101,9 @@ ssh bgplab "sudo ip netns exec clab-bgp1-frr tcpdump -i eth1 -U -w - tcp port 17
 
 ### 1.6 準備ができたかの確認
 
-- [ ] `rake test` が Ruby 4.0 で通る
-- [ ] `containerlab deploy` で FRR を1台立てて、`docker exec -it clab-...-frr vtysh` に入れる
-- [ ] ホストから namespace 経由で tcpdump を取れる
+- [x] `rake test` が Ruby 4.0 で通る(2026-12-18、ミニPC)
+- [x] `containerlab deploy` で FRR を1台立てて、`docker exec -it clab-...-frr vtysh` に入れる(2026-12-18、FRR 10.7.1)
+- [ ] ホストから namespace 経由で tcpdump を取れる(`ip netns exec` で namespace に入れるところまでは確認済み)
 - [ ] Mac の Wireshark で、その pcap を開ける
 
 ## 2. 試験の段階
@@ -117,39 +117,16 @@ ssh bgplab "sudo ip netns exec clab-bgp1-frr tcpdump -i eth1 -U -w - tcp port 17
 | 5 | 1〜4 を `test/interop/` で自動化する | - | CI では Docker があるときだけ実行する |
 | 6 | 実機(EX4300 / RTX)とつなぐ | - | ベンダー実装ごとの癖 |
 
-### 段階1のトポロジー(叩き台、まだ動かしていない)
+### 段階1のトポロジー
 
-`interop/lab1/` に置く想定です。
+ファイル一式は `interop/lab1/` に、手順は `interop/lab1/README.md` にあります。bgpd のイメージは `interop/images/bgpd/` からビルドします。
 
 ```
   [bgpd]  eth1 10.0.12.1/30 ---- 10.0.12.2/30 eth1  [frr]
   AS65001                                           AS65002
 ```
 
-```yaml
-# interop/lab1/lab1.clab.yml
-name: bgp1
-topology:
-  nodes:
-    bgpd:
-      kind: linux
-      image: ruby:4.0-slim
-      binds:
-        - ../..:/work               # bgp-server-ai をマウント
-      cmd: sleep infinity           # bgpd は手で起動して、ログを見ながら進める
-      exec:
-        - ip addr add 10.0.12.1/30 dev eth1   # ruby:slim に iproute2 がなければイメージを作る
-    frr:
-      kind: linux
-      image: quay.io/frrouting/frr:10.7.1
-      binds:
-        - frr/daemons:/etc/frr/daemons      # bgpd=yes にする
-        - frr/frr.conf:/etc/frr/frr.conf
-  links:
-    - endpoints: ["bgpd:eth1", "frr:eth1"]
-```
-
-bgpd の設定は `config/example.yml` をもとに、`listen.port: 179`、neighbor を `10.0.12.2` / `remote_as: 65002` にします。FRR の 8.x 以降は、eBGP ピアにポリシーがないと経路を送受信しない(`bgp ebgp-requires-policy`)ので、最初は `no bgp ebgp-requires-policy` を入れるか、route-map を書きます。これも観察対象です。
+FRR の 8.x 以降は、eBGP ピアにポリシーがないと経路を送受信しません(`bgp ebgp-requires-policy`)。段階1ではセッションを張るだけなので、この設定は入れていません。段階2で、経路が流れないことを確かめてから、`no bgp ebgp-requires-policy` を入れるか route-map を書きます。
 
 ### 段階6:実機との接続
 

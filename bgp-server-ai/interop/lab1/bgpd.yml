@@ -1,0 +1,19 @@
+# 段階1 の bgpd(Ruby)側の設定
+local_as: 65001
+router_id: 10.0.0.1
+listen:
+  address: 0.0.0.0
+  port: 179              # コンテナの中は root なので 179 番で待てる
+hold_time: 90
+connect_retry_time: 10   # 試験中に待たされないよう短めに
+control_socket: /tmp/bgpd.sock
+log_level: debug
+
+# 段階2 で経路を広告するときに使う
+networks: []
+#  - 10.1.0.0/24
+
+neighbors:
+  - address: 10.0.12.2
+    remote_as: 65002
+    description: frr

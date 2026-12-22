@@ -1,0 +1,6 @@
+# 相互接続試験のパケットキャプチャ
+captures/
+
+# containerlab が deploy のときに作るもの
+interop/**/clab-*/
+interop/**/.*.clab.yml.bak

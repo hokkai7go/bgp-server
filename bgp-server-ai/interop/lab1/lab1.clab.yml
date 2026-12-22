@@ -1,0 +1,26 @@
+# 段階1: bgpd(AS65001) と FRR(AS65002) で eBGP を1本張る
+#
+#   [bgpd]  eth1 10.0.12.1/30 ---- 10.0.12.2/30 eth1  [frr]
+#   AS65001                                           AS65002
+#
+# 相対パスはこのファイルの場所が起点。
+name: lab1
+topology:
+  nodes:
+    bgpd:
+      kind: linux
+      image: bgpd-ruby:lab            # interop/images/bgpd から自分でビルドする
+      binds:
+        - ../..:/work                 # bgp-server-ai をマウント
+      cmd: sleep infinity             # bgpd は docker exec で手で起動し、ログを見ながら進める
+      exec:
+        - ip addr add 10.0.12.1/30 dev eth1
+    frr:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      binds:
+        - frr/daemons:/etc/frr/daemons
+        - frr/frr.conf:/etc/frr/frr.conf
+        - frr/vtysh.conf:/etc/frr/vtysh.conf
+  links:
+    - endpoints: ["bgpd:eth1", "frr:eth1"]
